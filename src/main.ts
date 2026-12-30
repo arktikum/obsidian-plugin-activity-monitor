@@ -5,8 +5,6 @@ import { MonitorSettingTab } from './settingTab.ts'
 
 import './styles.css'
 
-const TAB_ADDED_KEY = 'plugin-activity-monitor-tab-added'
-
 export default class PluginMonitor extends Plugin {
   private statusEl: HTMLElement | null = null
 
@@ -16,7 +14,14 @@ export default class PluginMonitor extends Plugin {
     this.addSettingTab(new MonitorSettingTab(this.app, this, this.openView))
     this.statusEl = this.createStatus()
     this.updateStatus()
-    this.app.workspace.onLayoutReady(this.addTabOnce)
+  }
+
+  /** Makes the monitor easy to find. A tab closed by the user stays closed until the plugin is enabled again. */
+  onUserEnable(): void {
+    const { workspace } = this.app
+    if (workspace.getLeavesOfType(MONITOR_VIEW_TYPE).length === 0) {
+      void workspace.getRightLeaf(false)?.setViewState({ type: MONITOR_VIEW_TYPE, active: false })
+    }
   }
 
   private createStatus(): HTMLElement {
@@ -34,22 +39,6 @@ export default class PluginMonitor extends Plugin {
       .getLeavesOfType(MONITOR_VIEW_TYPE)
       .some(({ view }) => view instanceof MonitorView && view.isRecording())
     this.statusEl?.toggle(isRecording)
-  }
-
-  /**
-   * Makes the monitor easy to find after the installation. The user can close the tab, so it's never added again. The
-   * local storage remembers that, because the layout also belongs to the device.
-   */
-  private readonly addTabOnce = async (): Promise<void> => {
-    const { workspace } = this.app
-    if (this.app.loadLocalStorage(TAB_ADDED_KEY) !== null) {
-      return
-    }
-
-    this.app.saveLocalStorage(TAB_ADDED_KEY, true)
-    if (workspace.getLeavesOfType(MONITOR_VIEW_TYPE).length === 0) {
-      await workspace.getRightLeaf(false)?.setViewState({ type: MONITOR_VIEW_TYPE, active: false })
-    }
   }
 
   private readonly openView = async (): Promise<void> => {
