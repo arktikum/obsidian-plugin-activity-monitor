@@ -1,4 +1,4 @@
-.plugin-monitor-toolbar {
+.plugin-activity-monitor-toolbar {
   --input-height: 24px;
   align-items: center;
   display: flex;
@@ -6,11 +6,11 @@
   gap: var(--size-4-2);
 }
 
-.plugin-monitor-toolbar :is(button, select) {
+.plugin-activity-monitor-toolbar :is(button, select) {
   font-size: var(--font-ui-smaller);
 }
 
-.plugin-monitor-toolbar label {
+.plugin-activity-monitor-toolbar label {
   align-items: center;
   color: var(--text-muted);
   display: flex;
@@ -19,28 +19,28 @@
 }
 
 /* Pushes the dropdown to the right, but not when it wraps to its own line. */
-.plugin-monitor-toolbar label:not(:last-child) {
+.plugin-activity-monitor-toolbar label:not(:last-child) {
   margin-inline-end: auto;
 }
 
-.plugin-monitor-toolbar input {
+.plugin-activity-monitor-toolbar input {
   margin: 0;
 }
 
-.plugin-monitor-toolbar label:has(:disabled) {
+.plugin-activity-monitor-toolbar label:has(:disabled) {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.plugin-monitor-toolbar :disabled {
+.plugin-activity-monitor-toolbar :disabled {
   cursor: not-allowed;
 }
 
-.plugin-monitor-results {
+.plugin-activity-monitor-results {
   container-type: inline-size;
 }
 
-.plugin-monitor-table {
+.plugin-activity-monitor-table {
   border-collapse: collapse;
   font-size: var(--font-ui-small);
   font-variant-numeric: tabular-nums;
@@ -48,33 +48,33 @@
   width: 100%;
 }
 
-.plugin-monitor-table th,
-.plugin-monitor-table td {
+.plugin-activity-monitor-table th,
+.plugin-activity-monitor-table td {
   padding: var(--size-4-1);
   text-align: start;
 }
 
-.plugin-monitor-table :is(th, td):not(:first-child) {
+.plugin-activity-monitor-table :is(th, td):not(:first-child) {
   text-align: end;
   width: clamp(64px, 23cqi, 80px);
 }
 
-.plugin-monitor-table :is(th, td).plugin-monitor-chart-cell {
+.plugin-activity-monitor-table :is(th, td).plugin-activity-monitor-chart-cell {
   width: clamp(48px, 23cqi - 16px, 64px);
 }
 
-.plugin-monitor-table td {
+.plugin-activity-monitor-table td {
   white-space: nowrap;
 }
 
 /* The name takes the width that the other columns leave. */
-.plugin-monitor-table td:first-child {
+.plugin-activity-monitor-table td:first-child {
   max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.plugin-monitor-table .plugin-monitor-sort {
+.plugin-activity-monitor-table .plugin-activity-monitor-sort {
   background: none;
   box-shadow: none;
   color: inherit;
@@ -85,11 +85,11 @@
   width: 100%;
 }
 
-.plugin-monitor-table :first-child > .plugin-monitor-sort {
+.plugin-activity-monitor-table :first-child > .plugin-activity-monitor-sort {
   justify-content: flex-start;
 }
 
-.plugin-monitor-sort-title {
+.plugin-activity-monitor-sort-title {
   line-height: var(--line-height-tight);
   min-height: 1lh;
   position: relative;
@@ -97,7 +97,7 @@
 }
 
 /* Takes no width, so the titles stay in line with the numbers. */
-.plugin-monitor-sort-icon {
+.plugin-activity-monitor-sort-icon {
   --icon-size: 12px;
   align-items: center;
   color: var(--text-muted);
@@ -109,26 +109,26 @@
   top: 0;
 }
 
-:first-child > .plugin-monitor-sort .plugin-monitor-sort-icon {
+:first-child > .plugin-activity-monitor-sort .plugin-activity-monitor-sort-icon {
   inset-inline: 100% auto;
 }
 
-.plugin-monitor-sort:is(:hover, :focus-visible) .plugin-monitor-sort-icon,
-th:not([aria-sort='none']) .plugin-monitor-sort-icon {
+.plugin-activity-monitor-sort:is(:hover, :focus-visible) .plugin-activity-monitor-sort-icon,
+th:not([aria-sort='none']) .plugin-activity-monitor-sort-icon {
   opacity: 1;
 }
 
-.plugin-monitor-other {
+.plugin-activity-monitor-other {
   color: var(--text-muted);
 }
 
-.plugin-monitor-details {
+.plugin-activity-monitor-details {
   color: var(--text-faint);
   font-size: var(--font-ui-smaller);
   margin-top: var(--size-4-4);
 }
 
-.plugin-monitor-details dl {
+.plugin-activity-monitor-details dl {
   column-gap: var(--size-4-3);
   display: grid;
   font-variant-numeric: tabular-nums;
@@ -136,64 +136,64 @@ th:not([aria-sort='none']) .plugin-monitor-sort-icon {
   margin: 0 0 var(--size-4-2);
 }
 
-.plugin-monitor-details dd {
+.plugin-activity-monitor-details dd {
   margin: 0;
   white-space: nowrap;
 }
 
-.plugin-monitor-message {
+.plugin-activity-monitor-message {
   color: var(--text-muted);
   font-size: var(--font-ui-small);
   margin-top: var(--size-4-4);
 }
 
-.plugin-monitor-message.mod-error {
+.plugin-activity-monitor-message.mod-error {
   color: var(--text-error);
 }
 
-.plugin-monitor-table caption {
+.plugin-activity-monitor-table caption {
   color: var(--text-faint);
   font-size: var(--font-ui-smaller);
   padding: 0 var(--size-4-1) var(--size-4-1);
   text-align: start;
 }
 
-.plugin-monitor-table tr {
+.plugin-activity-monitor-table tr {
   border-bottom: 1px solid var(--background-modifier-border);
 }
 
 @container (max-width: 400px) {
-  .plugin-monitor-table.mod-memory .plugin-monitor-time-cell {
+  .plugin-activity-monitor-table.mod-memory .plugin-activity-monitor-time-cell {
     display: none;
   }
 }
 
 @container (max-width: 230px) {
-  .plugin-monitor-table .plugin-monitor-time-cell,
-  .plugin-monitor-table.mod-memory .plugin-monitor-chart-cell {
+  .plugin-activity-monitor-table .plugin-activity-monitor-time-cell,
+  .plugin-activity-monitor-table.mod-memory .plugin-activity-monitor-chart-cell {
     display: none;
   }
 }
 
-.plugin-monitor-chart {
+.plugin-activity-monitor-chart {
   border-bottom: 1px solid var(--background-modifier-border);
   height: 20px;
   position: relative;
 }
 
-.plugin-monitor-chart svg {
+.plugin-activity-monitor-chart svg {
   display: block;
   height: 100%;
   overflow: visible;
   width: 100%;
 }
 
-.plugin-monitor-chart-area {
+.plugin-activity-monitor-chart-area {
   fill: var(--interactive-accent);
   opacity: 0.15;
 }
 
-.plugin-monitor-chart-line {
+.plugin-activity-monitor-chart-line {
   fill: none;
   stroke: var(--interactive-accent);
   stroke-linejoin: round;
@@ -201,7 +201,7 @@ th:not([aria-sort='none']) .plugin-monitor-sort-icon {
   vector-effect: non-scaling-stroke;
 }
 
-.plugin-monitor-chart-crosshair {
+.plugin-activity-monitor-chart-crosshair {
   background: var(--text-faint);
   height: 100%;
   pointer-events: none;
@@ -210,7 +210,7 @@ th:not([aria-sort='none']) .plugin-monitor-sort-icon {
   width: 1px;
 }
 
-.plugin-monitor-chart-readout {
+.plugin-activity-monitor-chart-readout {
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
@@ -225,6 +225,6 @@ th:not([aria-sort='none']) .plugin-monitor-sort-icon {
   z-index: 1;
 }
 
-.plugin-monitor-chart-readout strong {
+.plugin-activity-monitor-chart-readout strong {
   color: var(--text-normal);
 }

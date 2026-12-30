@@ -1,7 +1,7 @@
 {
-  "id": "plugin-monitor",
-  "name": "Plugin Monitor",
-  "version": "0.1.1",
+  "id": "plugin-activity-monitor",
+  "name": "Plugin Activity Monitor",
+  "version": "0.1.2",
   "minAppVersion": "1.13.0",
   "description": "See which plugins use your CPU and memory.",
   "author": "Alexander Gusakov",

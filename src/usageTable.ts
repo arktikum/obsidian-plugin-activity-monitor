@@ -51,13 +51,13 @@ export class UsageTable {
     containerEl: HTMLElement,
     private readonly options: UsageTableOptions
   ) {
-    const tableEl = containerEl.createEl('table', { cls: 'plugin-monitor-table' })
+    const tableEl = containerEl.createEl('table', { cls: 'plugin-activity-monitor-table' })
     this.captionEl = tableEl.createEl('caption')
     this.headerEl = tableEl.createTHead().insertRow()
     this.createHeader('name', 'Plugin')
-    this.headerEl.createEl('th', { cls: 'plugin-monitor-chart-cell' })
+    this.headerEl.createEl('th', { cls: 'plugin-activity-monitor-chart-cell' })
     this.createHeader('current', '% CPU')
-    this.createHeader('total', 'Time', 'Total CPU time since Start').addClass('plugin-monitor-time-cell')
+    this.createHeader('total', 'Time', 'Total CPU time since Start').addClass('plugin-activity-monitor-time-cell')
     if (options.hasMemory) {
       tableEl.addClass('mod-memory')
       this.createHeader('memory', 'Memory', 'Memory added since Start and still in use. Updates every 10 seconds.')
@@ -96,9 +96,9 @@ export class UsageTable {
 
   private createHeader(column: SortColumn, title: string, tooltip?: string): HTMLElement {
     const cellEl = this.headerEl.createEl('th')
-    const button = cellEl.createEl('button', { cls: 'plugin-monitor-sort' })
-    const titleEl = button.createSpan({ cls: 'plugin-monitor-sort-title', text: title })
-    const iconEl = titleEl.createSpan({ cls: 'plugin-monitor-sort-icon' })
+    const button = cellEl.createEl('button', { cls: 'plugin-activity-monitor-sort' })
+    const titleEl = button.createSpan({ cls: 'plugin-activity-monitor-sort-title', text: title })
+    const iconEl = titleEl.createSpan({ cls: 'plugin-activity-monitor-sort-icon' })
     if (tooltip !== undefined) {
       setTooltip(button, tooltip)
     }
@@ -125,13 +125,13 @@ export class UsageTable {
     }
 
     const rowEl = this.bodyEl.insertRow()
-    rowEl.toggleClass('plugin-monitor-other', !isPlugin(usage))
+    rowEl.toggleClass('plugin-activity-monitor-other', !isPlugin(usage))
     setTooltip(rowEl.createEl('td', { text: name }), name)
     const elements: RowElements = {
       rowEl,
-      chartCellEl: rowEl.createEl('td', { cls: 'plugin-monitor-chart-cell' }),
+      chartCellEl: rowEl.createEl('td', { cls: 'plugin-activity-monitor-chart-cell' }),
       shareEl: rowEl.createEl('td'),
-      timeEl: rowEl.createEl('td', { cls: 'plugin-monitor-time-cell' }),
+      timeEl: rowEl.createEl('td', { cls: 'plugin-activity-monitor-time-cell' }),
       memoryEl: this.options.hasMemory ? rowEl.createEl('td') : null,
       chart: null,
     }

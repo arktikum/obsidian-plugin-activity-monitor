@@ -5,7 +5,7 @@ import { MonitorSettingTab } from './settingTab.ts'
 
 import './styles.css'
 
-const TAB_ADDED_KEY = 'plugin-monitor-tab-added'
+const TAB_ADDED_KEY = 'plugin-activity-monitor-tab-added'
 
 export default class PluginMonitor extends Plugin {
   private statusEl: HTMLElement | null = null

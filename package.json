@@ -1,5 +1,5 @@
 {
-  "name": "obsidian-plugin-monitor",
+  "name": "obsidian-plugin-activity-monitor",
   "version": "0.0.1",
   "private": true,
   "type": "module",

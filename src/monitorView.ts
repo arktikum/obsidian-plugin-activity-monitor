@@ -15,7 +15,7 @@ import { addToHistory, getAges, getCurrentReadings } from './usageHistory.ts'
 import { DEFAULT_SORT, getNextSort, type SortColumn } from './usageSort.ts'
 import { formatSeconds, UsageTable } from './usageTable.ts'
 
-export const MONITOR_VIEW_TYPE = 'plugin-monitor'
+export const MONITOR_VIEW_TYPE = 'plugin-activity-monitor'
 export const MONITOR_ICON = 'activity'
 
 const MONITORING_OPTIONS = { updateInterval: 1000, samplingInterval: 5000 }
@@ -96,7 +96,7 @@ export class MonitorView extends ItemView {
   }
 
   getDisplayText(): string {
-    return 'Plugin monitor'
+    return 'Plugin activity monitor'
   }
 
   getIcon(): string {
@@ -109,15 +109,15 @@ export class MonitorView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.empty()
-    const toolbarEl = this.contentEl.createDiv({ cls: 'plugin-monitor-toolbar' })
+    const toolbarEl = this.contentEl.createDiv({ cls: 'plugin-activity-monitor-toolbar' })
     this.button = new ButtonComponent(toolbarEl).onClick(this.handleButtonClick)
     this.memoryCheckbox = this.createMemoryCheckbox(toolbarEl)
     new DropdownComponent(toolbarEl.createEl('label', { text: '% CPU over' }))
       .addOptions(PERIODS)
       .setValue(String(this.period))
       .onChange(this.handlePeriodChange)
-    this.messageEl = this.contentEl.createDiv({ cls: 'plugin-monitor-message' })
-    this.resultsEl = this.contentEl.createDiv({ cls: 'plugin-monitor-results' })
+    this.messageEl = this.contentEl.createDiv({ cls: 'plugin-activity-monitor-message' })
+    this.resultsEl = this.contentEl.createDiv({ cls: 'plugin-activity-monitor-results' })
     this.render()
   }
 
@@ -245,7 +245,7 @@ export class MonitorView extends ItemView {
         getOwnerName: this.getOwnerName,
         onHeaderClick: this.handleHeaderClick,
       }),
-      detailsEl: resultsEl.createDiv({ cls: 'plugin-monitor-details' }),
+      detailsEl: resultsEl.createDiv({ cls: 'plugin-activity-monitor-details' }),
     }
     const { table, detailsEl } = this.results
     const { history, totalUsages, hasMemory, memoryUsage, sampleCount, startPause, stopPause, memoryPause } = data

@@ -22,7 +22,7 @@ export class UsageChart {
   private pointer: number | null = null
 
   constructor(containerEl: HTMLElement, label: string) {
-    const chartEl = containerEl.createDiv({ cls: 'plugin-monitor-chart' })
+    const chartEl = containerEl.createDiv({ cls: 'plugin-activity-monitor-chart' })
     const svg = chartEl.createSvg('svg', {
       attr: {
         viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
@@ -31,10 +31,10 @@ export class UsageChart {
         'aria-label': `CPU usage of ${label} in the last minute`,
       },
     })
-    this.areaEl = svg.createSvg('path', { cls: 'plugin-monitor-chart-area' })
-    this.lineEl = svg.createSvg('path', { cls: 'plugin-monitor-chart-line' })
-    this.crosshairEl = chartEl.createDiv({ cls: 'plugin-monitor-chart-crosshair' })
-    this.readoutEl = chartEl.createDiv({ cls: 'plugin-monitor-chart-readout' })
+    this.areaEl = svg.createSvg('path', { cls: 'plugin-activity-monitor-chart-area' })
+    this.lineEl = svg.createSvg('path', { cls: 'plugin-activity-monitor-chart-line' })
+    this.crosshairEl = chartEl.createDiv({ cls: 'plugin-activity-monitor-chart-crosshair' })
+    this.readoutEl = chartEl.createDiv({ cls: 'plugin-activity-monitor-chart-readout' })
 
     chartEl.addEventListener('pointermove', (event) => {
       const { left, width } = chartEl.getBoundingClientRect()

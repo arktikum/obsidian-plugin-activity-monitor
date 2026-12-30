@@ -24,7 +24,7 @@ export interface MonitoringOptions {
   onUpdate: (recording: UsageRecording) => void
 }
 
-const BACKGROUND_PROFILE = 'plugin-monitor'
+const BACKGROUND_PROFILE = 'plugin-activity-monitor'
 /** Keeps the background profile small. */
 const BACKGROUND_PROFILE_UPDATES = 10
 
