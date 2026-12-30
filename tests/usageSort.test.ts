@@ -5,13 +5,13 @@ import type { CpuOwner } from '../src/cpuUsage.ts'
 
 import { DEFAULT_SORT, getNextSort, type Sort, type SortableRow, sortRows } from '../src/usageSort.ts'
 
-const row = (owner: CpuOwner, name: string, time: number, memory: number | null): SortableRow => ({
-  usage: { owner, shares: [], currentShare: time / 100, totalTime: time },
+const row = (owner: CpuOwner, name: string, timeMicros: number, memory: number | null): SortableRow => ({
+  usage: { owner, sharesNormalized: [], currentShareNormalized: timeMicros / 100, totalTimeMicros: timeMicros },
   name,
   memory,
 })
-const plugin = (name: string, time: number, memory: number | null): SortableRow =>
-  row({ type: 'plugin', id: name }, name, time, memory)
+const plugin = (name: string, timeMicros: number, memory: number | null): SortableRow =>
+  row({ type: 'plugin', id: name }, name, timeMicros, memory)
 
 const ROWS = [
   row({ type: 'idle' }, 'Idle', 90, null),

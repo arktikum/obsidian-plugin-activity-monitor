@@ -18,8 +18,8 @@ export const DEFAULT_SORT: Sort = { column: 'current', direction: 'descending' }
 
 const VALUES: Record<SortColumn, (row: SortableRow) => string | number | null> = {
   name: ({ name }) => name,
-  current: ({ usage }) => usage.currentShare,
-  total: ({ usage }) => usage.totalTime,
+  current: ({ usage }) => usage.currentShareNormalized,
+  total: ({ usage }) => usage.totalTimeMicros,
   memory: ({ memory }) => memory,
 }
 

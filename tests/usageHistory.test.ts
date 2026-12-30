@@ -3,13 +3,13 @@ import { describe, it } from 'vitest'
 
 import type { CpuUsage } from '../src/cpuUsage.ts'
 
-import { addToHistory, getAges, getChartLimit, getCurrentReadings } from '../src/usageHistory.ts'
+import { addToHistory, getAgesMicros, getChartLimitNormalized, getCurrentReadings } from '../src/usageHistory.ts'
 
-const reading = (seconds: number): CpuUsage[] => [{ owner: { type: 'idle' }, time: seconds * 1_000_000 }]
+const reading = (seconds: number): CpuUsage[] => [{ owner: { type: 'idle' }, timeMicros: seconds * 1_000_000 }]
 
 describe('getAges', () => {
   it('counts back from the latest reading', () => {
-    assert.deepEqual(getAges([reading(1), reading(3), reading(2)]), [5_000_000, 2_000_000, 0])
+    assert.deepEqual(getAgesMicros([reading(1), reading(3), reading(2)]), [5_000_000, 2_000_000, 0])
   })
 })
 
@@ -43,9 +43,9 @@ describe('getCurrentReadings', () => {
 
 describe('getChartLimit', () => {
   it('takes the nearest limit above the highest share', () => {
-    assert.equal(getChartLimit([]), 0.1)
-    assert.equal(getChartLimit([0.02, 0.1]), 0.1)
-    assert.equal(getChartLimit([0.3, 0.12]), 0.5)
-    assert.equal(getChartLimit([0.9]), 1)
+    assert.equal(getChartLimitNormalized([]), 0.1)
+    assert.equal(getChartLimitNormalized([0.02, 0.1]), 0.1)
+    assert.equal(getChartLimitNormalized([0.3, 0.12]), 0.5)
+    assert.equal(getChartLimitNormalized([0.9]), 1)
   })
 })

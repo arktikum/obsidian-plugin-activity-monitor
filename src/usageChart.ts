@@ -1,12 +1,12 @@
-import { HISTORY_DURATION } from './usageHistory.ts'
+import { HISTORY_DURATION_MICROS } from './usageHistory.ts'
 
 export interface UsageChartData {
-  /** From 0 to 1, from the oldest to the latest. */
-  shares: readonly number[]
-  /** Microseconds since each of the readings. */
-  ages: readonly number[]
+  /** From the oldest to the latest. */
+  sharesNormalized: readonly number[]
+  /** How long ago each of the readings ended. */
+  agesMicros: readonly number[]
   /** The share at the top of the chart. */
-  limit: number
+  limitNormalized: number
 }
 
 const WIDTH = 100
@@ -17,9 +17,9 @@ export class UsageChart {
   private readonly lineEl: SVGElement
   private readonly crosshairEl: HTMLElement
   private readonly readoutEl: HTMLElement
-  private data: UsageChartData = { shares: [], ages: [], limit: 1 }
-  /** From 0 to 1, from the left edge. */
-  private pointer: number | null = null
+  private data: UsageChartData = { sharesNormalized: [], agesMicros: [], limitNormalized: 1 }
+  /** From the left edge. */
+  private pointerNormalized: number | null = null
 
   constructor(containerEl: HTMLElement, label: string) {
     const chartEl = containerEl.createDiv({ cls: 'plugin-activity-monitor-chart' })
@@ -38,11 +38,11 @@ export class UsageChart {
 
     chartEl.addEventListener('pointermove', (event) => {
       const { left, width } = chartEl.getBoundingClientRect()
-      this.pointer = (event.clientX - left) / width
+      this.pointerNormalized = (event.clientX - left) / width
       this.renderReadout()
     })
     chartEl.addEventListener('pointerleave', () => {
-      this.pointer = null
+      this.pointerNormalized = null
       this.renderReadout()
     })
     this.renderReadout()
@@ -50,10 +50,10 @@ export class UsageChart {
 
   update(data: UsageChartData): void {
     this.data = data
-    const { shares, ages, limit } = data
-    const points = shares.map((share, index) => ({
-      x: getPosition(ages[index] ?? 0) * WIDTH,
-      y: (1 - Math.min(1, share / limit)) * HEIGHT,
+    const { sharesNormalized, agesMicros, limitNormalized } = data
+    const points = sharesNormalized.map((shareNormalized, index) => ({
+      x: getPositionNormalized(agesMicros[index] ?? 0) * WIDTH,
+      y: (1 - Math.min(1, shareNormalized / limitNormalized)) * HEIGHT,
     }))
     const line = points.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join('L')
     const [first] = points
@@ -68,31 +68,33 @@ export class UsageChart {
   }
 
   private renderReadout(): void {
-    const { pointer, crosshairEl, readoutEl } = this
-    const { shares, ages } = this.data
-    const isShown = pointer !== null && shares.length > 0
+    const { pointerNormalized, crosshairEl, readoutEl } = this
+    const { sharesNormalized, agesMicros } = this.data
+    const isShown = pointerNormalized !== null && sharesNormalized.length > 0
     crosshairEl.toggle(isShown)
     readoutEl.toggle(isShown)
     if (!isShown) {
       return
     }
 
-    const distances = ages.map((age) => Math.abs(getPosition(age) - pointer))
-    const index = distances.indexOf(Math.min(...distances))
-    const age = ages[index] ?? 0
-    crosshairEl.style.left = `${getPosition(age) * 100}%`
+    const distancesNormalized = agesMicros.map((ageMicros) =>
+      Math.abs(getPositionNormalized(ageMicros) - pointerNormalized)
+    )
+    const index = distancesNormalized.indexOf(Math.min(...distancesNormalized))
+    const ageMicros = agesMicros[index] ?? 0
+    crosshairEl.style.left = `${getPositionNormalized(ageMicros) * 100}%`
     readoutEl.empty()
-    readoutEl.createEl('strong', { text: `${((shares[index] ?? 0) * 100).toFixed(1)}%` })
-    readoutEl.appendText(` ${formatAge(age)}`)
+    readoutEl.createEl('strong', { text: `${((sharesNormalized[index] ?? 0) * 100).toFixed(1)}%` })
+    readoutEl.appendText(` ${formatAge(ageMicros)}`)
   }
 }
 
-/** From 0 to 1, the latest reading is at the right edge. */
-function getPosition(age: number): number {
-  return 1 - age / HISTORY_DURATION
+/** The latest reading is at the right edge. */
+function getPositionNormalized(ageMicros: number): number {
+  return 1 - ageMicros / HISTORY_DURATION_MICROS
 }
 
-function formatAge(age: number): string {
-  const seconds = Math.round(age / 1_000_000)
+function formatAge(ageMicros: number): string {
+  const seconds = Math.round(ageMicros / 1_000_000)
   return seconds === 0 ? 'now' : `${seconds} s ago`
 }

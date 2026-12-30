@@ -5,7 +5,7 @@ import type { MemoryUsage } from './memoryUsage.ts'
 
 import { getOwnerKey } from './cpuUsage.ts'
 import { UsageChart } from './usageChart.ts'
-import { getChartLimit } from './usageHistory.ts'
+import { getChartLimitNormalized } from './usageHistory.ts'
 import { type Sort, type SortableRow, type SortColumn, sortRows } from './usageSort.ts'
 
 export interface UsageTableOptions {
@@ -16,8 +16,8 @@ export interface UsageTableOptions {
 
 export interface UsageTableData {
   usages: readonly CpuUsageRow[]
-  /** Microseconds since each of the readings. */
-  ages: readonly number[]
+  /** How long ago each of the readings ended. */
+  agesMicros: readonly number[]
   /** Null until the first reading. */
   memoryUsage: MemoryUsage | null
   sort: Sort
@@ -65,9 +65,11 @@ export class UsageTable {
     this.bodyEl = tableEl.createTBody()
   }
 
-  update({ usages, ages, memoryUsage, sort }: UsageTableData): void {
-    const limit = getChartLimit(usages.filter(isPlugin).flatMap(({ shares }) => shares))
-    this.captionEl.setText(`Chart: last minute, 0–${limit * 100}%`)
+  update({ usages, agesMicros, memoryUsage, sort }: UsageTableData): void {
+    const limitNormalized = getChartLimitNormalized(
+      usages.filter(isPlugin).flatMap(({ sharesNormalized }) => sharesNormalized)
+    )
+    this.captionEl.setText(`Chart: last minute, 0–${limitNormalized * 100}%`)
     this.updateHeaders(sort)
 
     const isOrderKept = this.bodyEl.matches(':hover')
@@ -79,13 +81,13 @@ export class UsageTable {
     sortRows(rows, sort).forEach((row, index) => {
       const { usage, name, memory } = row
       const elements = this.getElements(row)
-      elements.shareEl.setText((usage.currentShare * 100).toFixed(1))
-      elements.timeEl.setText(formatSeconds(usage.totalTime))
+      elements.shareEl.setText((usage.currentShareNormalized * 100).toFixed(1))
+      elements.timeEl.setText(formatSeconds(usage.totalTimeMicros))
       elements.memoryEl?.setText(memory === null ? '–' : formatMegabytes(memory))
-      if (isPlugin(usage) && usage.totalTime > 0) {
+      if (isPlugin(usage) && usage.totalTimeMicros > 0) {
         elements.chart ??= new UsageChart(elements.chartCellEl, name)
       }
-      elements.chart?.update({ shares: usage.shares, ages, limit })
+      elements.chart?.update({ sharesNormalized: usage.sharesNormalized, agesMicros, limitNormalized })
 
       const currentEl = this.bodyEl.rows[index]
       if (!isOrderKept && currentEl !== elements.rowEl) {
@@ -140,9 +142,8 @@ export class UsageTable {
   }
 }
 
-/** Takes microseconds. */
-export function formatSeconds(time: number): string {
-  return `${(time / 1_000_000).toFixed(2)} s`
+export function formatSeconds(timeMicros: number): string {
+  return `${(timeMicros / 1_000_000).toFixed(2)} s`
 }
 
 function formatMegabytes(bytes: number): string {

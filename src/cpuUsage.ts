@@ -17,18 +17,17 @@ export type CpuOwner = { type: 'plugin'; id: string } | { type: 'obsidian' | 'br
 
 export interface CpuUsage {
   owner: CpuOwner
-  /** Microseconds. */
-  time: number
+  timeMicros: number
 }
 
 export interface CpuUsageRow {
   owner: CpuOwner
-  /** From 0 to 1, of each reading, from the oldest to the latest. */
-  shares: number[]
-  /** From 0 to 1, the average of the current readings. */
-  currentShare: number
-  /** Microseconds since the start of the monitoring. */
-  totalTime: number
+  /** Of each reading, from the oldest to the latest. */
+  sharesNormalized: number[]
+  /** The average of the current readings. */
+  currentShareNormalized: number
+  /** Since the start of the monitoring. */
+  totalTimeMicros: number
 }
 
 /** V8 reports everything that isn't JavaScript as these functions. */
@@ -51,7 +50,7 @@ export function getCpuUsage({ nodes, samples, timeDeltas }: CpuProfile): CpuUsag
     samples.flatMap((nodeId, index) => {
       const owner = owners.get(nodeId)
       // A function runs from its sample until the next one. Deltas can be negative, because samples can be out of order.
-      return owner ? [{ owner, time: Math.max(0, timeDeltas[index + 1] ?? 0) }] : []
+      return owner ? [{ owner, timeMicros: Math.max(0, timeDeltas[index + 1] ?? 0) }] : []
     })
   )
 }
@@ -59,11 +58,11 @@ export function getCpuUsage({ nodes, samples, timeDeltas }: CpuProfile): CpuUsag
 /** Adds up the times of each owner. */
 export function mergeCpuUsage(usages: readonly CpuUsage[]): CpuUsage[] {
   const merged = new Map<string, CpuUsage>()
-  for (const { owner, time } of usages) {
+  for (const { owner, timeMicros } of usages) {
     const key = getOwnerKey(owner)
-    merged.set(key, { owner, time: (merged.get(key)?.time ?? 0) + time })
+    merged.set(key, { owner, timeMicros: (merged.get(key)?.timeMicros ?? 0) + timeMicros })
   }
-  return [...merged.values()].sort((a, b) => b.time - a.time)
+  return [...merged.values()].sort((a, b) => b.timeMicros - a.timeMicros)
 }
 
 /**
@@ -76,33 +75,33 @@ export function getUsageRows(
   total: readonly CpuUsage[],
   pluginIds: readonly string[]
 ): CpuUsageRow[] {
-  const readingShares = history.map(createGetShare)
-  const getCurrentShare = createGetShare(current.flat())
-  const unused = pluginIds.map((id): CpuUsage => ({ owner: { type: 'plugin', id }, time: 0 }))
+  const readingSharesNormalized = history.map(createGetShareNormalized)
+  const getCurrentShareNormalized = createGetShareNormalized(current.flat())
+  const unused = pluginIds.map((id): CpuUsage => ({ owner: { type: 'plugin', id }, timeMicros: 0 }))
 
-  return mergeCpuUsage([...total, ...unused]).map(({ owner, time }) => {
+  return mergeCpuUsage([...total, ...unused]).map(({ owner, timeMicros }) => {
     const key = getOwnerKey(owner)
     return {
       owner,
-      shares: readingShares.map((getShare) => getShare(key)),
-      currentShare: getCurrentShare(key),
-      totalTime: time,
+      sharesNormalized: readingSharesNormalized.map((getShareNormalized) => getShareNormalized(key)),
+      currentShareNormalized: getCurrentShareNormalized(key),
+      totalTimeMicros: timeMicros,
     }
   })
 }
 
-function createGetShare(usages: readonly CpuUsage[]): (ownerKey: string) => number {
-  const times = getTimes(usages)
-  const duration = getTotalTime(usages)
-  return (ownerKey) => (duration > 0 ? (times.get(ownerKey) ?? 0) / duration : 0)
+function createGetShareNormalized(usages: readonly CpuUsage[]): (ownerKey: string) => number {
+  const timesMicros = getTimesMicros(usages)
+  const durationMicros = getTotalTimeMicros(usages)
+  return (ownerKey) => (durationMicros > 0 ? (timesMicros.get(ownerKey) ?? 0) / durationMicros : 0)
 }
 
-function getTimes(usages: readonly CpuUsage[]): Map<string, number> {
-  return new Map(mergeCpuUsage(usages).map(({ owner, time }) => [getOwnerKey(owner), time]))
+function getTimesMicros(usages: readonly CpuUsage[]): Map<string, number> {
+  return new Map(mergeCpuUsage(usages).map(({ owner, timeMicros }) => [getOwnerKey(owner), timeMicros]))
 }
 
-export function getTotalTime(usages: readonly CpuUsage[]): number {
-  return usages.reduce((total, { time }) => total + time, 0)
+export function getTotalTimeMicros(usages: readonly CpuUsage[]): number {
+  return usages.reduce((total, { timeMicros }) => total + timeMicros, 0)
 }
 
 export function getOwnerKey(owner: CpuOwner): string {

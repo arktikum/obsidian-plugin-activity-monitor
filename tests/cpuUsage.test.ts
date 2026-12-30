@@ -29,11 +29,12 @@ const NODES = [
   node(9, 'render', APP_URL),
 ]
 
-/** Each sample lasts 1 ms. */
-const getTimes = (samples: number[]): Record<string, number> => {
-  const profile: CpuProfile = { nodes: NODES, samples, timeDeltas: [0, ...samples.map(() => 1000)] }
+const SAMPLE_TIME_MICROS = 1000
+
+const getTimesMicros = (samples: number[]): Record<string, number> => {
+  const profile: CpuProfile = { nodes: NODES, samples, timeDeltas: [0, ...samples.map(() => SAMPLE_TIME_MICROS)] }
   return Object.fromEntries(
-    getCpuUsage(profile).map(({ owner, time }) => [owner.type === 'plugin' ? owner.id : owner.type, time])
+    getCpuUsage(profile).map(({ owner, timeMicros }) => [owner.type === 'plugin' ? owner.id : owner.type, timeMicros])
   )
 }
 
@@ -52,21 +53,21 @@ describe('getPluginId', () => {
 
 describe('getCpuUsage', () => {
   it('gives the functions of Obsidian to the plugin that called them', () => {
-    assert.deepEqual(getTimes([7, 9]), { dataview: 1000, obsidian: 1000 })
+    assert.deepEqual(getTimesMicros([7, 9]), { dataview: 1000, obsidian: 1000 })
   })
 
   it('takes the nearest plugin when one calls another', () => {
-    assert.deepEqual(getTimes([8]), { calendar: 1000 })
+    assert.deepEqual(getTimesMicros([8]), { calendar: 1000 })
   })
 
   it('separates idle time, native work and garbage collection', () => {
-    assert.deepEqual(getTimes([2, 3, 4, 6]), { idle: 1000, browser: 1000, gc: 1000, dataview: 1000 })
+    assert.deepEqual(getTimesMicros([2, 3, 4, 6]), { idle: 1000, browser: 1000, gc: 1000, dataview: 1000 })
   })
 
   it('uses the time until the next sample', () => {
     const usages = getCpuUsage({ nodes: NODES, samples: [6, 2], timeDeltas: [500, 3000, 1000] })
     assert.deepEqual(
-      usages.map(({ time }) => time),
+      usages.map(({ timeMicros }) => timeMicros),
       [3000, 1000]
     )
   })
@@ -82,13 +83,13 @@ describe('mergeCpuUsage', () => {
     const calendar = { type: 'plugin', id: 'calendar' } as const
     assert.deepEqual(
       mergeCpuUsage([
-        { owner: calendar, time: 3 },
-        { owner: dataview, time: 2 },
-        { owner: dataview, time: 5 },
+        { owner: calendar, timeMicros: 3 },
+        { owner: dataview, timeMicros: 2 },
+        { owner: dataview, timeMicros: 5 },
       ]),
       [
-        { owner: dataview, time: 7 },
-        { owner: calendar, time: 3 },
+        { owner: dataview, timeMicros: 7 },
+        { owner: calendar, timeMicros: 3 },
       ]
     )
   })
@@ -102,31 +103,31 @@ describe('getUsageRows', () => {
   it('has the share of each reading, and the most time in total first', () => {
     const history = [
       [
-        { owner: dataview, time: 5 },
-        { owner: idle, time: 5 },
+        { owner: dataview, timeMicros: 5 },
+        { owner: idle, timeMicros: 5 },
       ],
       [
-        { owner: calendar, time: 1 },
-        { owner: idle, time: 3 },
+        { owner: calendar, timeMicros: 1 },
+        { owner: idle, timeMicros: 3 },
       ],
     ]
     const total = [
-      { owner: calendar, time: 90 },
-      { owner: idle, time: 8 },
-      { owner: dataview, time: 5 },
+      { owner: calendar, timeMicros: 90 },
+      { owner: idle, timeMicros: 8 },
+      { owner: dataview, timeMicros: 5 },
     ]
     assert.deepEqual(getUsageRows(history, history, total, []), [
-      { owner: calendar, shares: [0, 0.25], currentShare: 1 / 14, totalTime: 90 },
-      { owner: idle, shares: [0.5, 0.75], currentShare: 8 / 14, totalTime: 8 },
-      { owner: dataview, shares: [0.5, 0], currentShare: 5 / 14, totalTime: 5 },
+      { owner: calendar, sharesNormalized: [0, 0.25], currentShareNormalized: 1 / 14, totalTimeMicros: 90 },
+      { owner: idle, sharesNormalized: [0.5, 0.75], currentShareNormalized: 8 / 14, totalTimeMicros: 8 },
+      { owner: dataview, sharesNormalized: [0.5, 0], currentShareNormalized: 5 / 14, totalTimeMicros: 5 },
     ])
   })
 
   it('has the plugins that have not used the CPU, and each plugin only once', () => {
-    const usages = [{ owner: dataview, time: 5 }]
+    const usages = [{ owner: dataview, timeMicros: 5 }]
     assert.deepEqual(getUsageRows([usages], [usages], usages, ['dataview', 'calendar']), [
-      { owner: dataview, shares: [1], currentShare: 1, totalTime: 5 },
-      { owner: calendar, shares: [0], currentShare: 0, totalTime: 0 },
+      { owner: dataview, sharesNormalized: [1], currentShareNormalized: 1, totalTimeMicros: 5 },
+      { owner: calendar, sharesNormalized: [0], currentShareNormalized: 0, totalTimeMicros: 0 },
     ])
   })
 })

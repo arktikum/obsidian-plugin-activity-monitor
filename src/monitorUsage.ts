@@ -13,10 +13,8 @@ export interface UsageRecording {
 }
 
 export interface MonitoringOptions {
-  /** Milliseconds between the updates. */
-  updateInterval: number
-  /** Microseconds. */
-  samplingInterval: number
+  updateIntervalMillis: number
+  samplingIntervalMicros: number
   /** Null turns the memory off. A reading makes V8 collect the garbage, so it's too slow for every update. */
   memory: { updatesPerReading: number; samplingBytes: number } | null
   /** Stops the monitoring. The last recording comes after that. */
@@ -30,8 +28,8 @@ const BACKGROUND_PROFILE_UPDATES = 10
 
 /** The profiler gives its data only when it stops, so it's restarted for every update. */
 export async function monitorUsage({
-  updateInterval,
-  samplingInterval,
+  updateIntervalMillis,
+  samplingIntervalMicros,
   memory,
   signal,
   onUpdate,
@@ -46,7 +44,7 @@ export async function monitorUsage({
 
   try {
     await inspector.send('Profiler.enable')
-    await inspector.send('Profiler.setSamplingInterval', { interval: samplingInterval })
+    await inspector.send('Profiler.setSamplingInterval', { interval: samplingIntervalMicros })
     if (memory) {
       await inspector.send('HeapProfiler.enable')
       await inspector.send('HeapProfiler.startSampling', { samplingInterval: memory.samplingBytes })
@@ -57,7 +55,7 @@ export async function monitorUsage({
       if (update % BACKGROUND_PROFILE_UPDATES === 1) {
         renewBackgroundProfile()
       }
-      await wait(updateInterval, signal)
+      await wait(updateIntervalMillis, signal)
       const stop = await measure(() => inspector.request<{ profile: CpuProfile }>('Profiler.stop'))
 
       // Comes between two CPU profiles, so its pause isn't a part of the CPU usage.
@@ -84,7 +82,7 @@ function renewBackgroundProfile(): void {
 }
 
 /** Ends early when the signal is aborted. */
-function wait(duration: number, signal: AbortSignal): Promise<void> {
+function wait(durationMillis: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (signal.aborted) {
       resolve()
@@ -96,7 +94,7 @@ function wait(duration: number, signal: AbortSignal): Promise<void> {
       signal.removeEventListener('abort', finish)
       resolve()
     }
-    const timer = window.setTimeout(finish, duration)
+    const timer = window.setTimeout(finish, durationMillis)
     signal.addEventListener('abort', finish)
   })
 }

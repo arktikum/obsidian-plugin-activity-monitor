@@ -8,25 +8,32 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian'
 
-import { type CpuOwner, type CpuUsage, getCpuUsage, getTotalTime, getUsageRows, mergeCpuUsage } from './cpuUsage.ts'
+import {
+  type CpuOwner,
+  type CpuUsage,
+  getCpuUsage,
+  getTotalTimeMicros,
+  getUsageRows,
+  mergeCpuUsage,
+} from './cpuUsage.ts'
 import { getMemoryUsage, type MemoryUsage } from './memoryUsage.ts'
 import { monitorUsage, type UsageRecording } from './monitorUsage.ts'
-import { addToHistory, getAges, getCurrentReadings } from './usageHistory.ts'
+import { addToHistory, getAgesMicros, getCurrentReadings } from './usageHistory.ts'
 import { DEFAULT_SORT, getNextSort, type SortColumn } from './usageSort.ts'
 import { formatSeconds, UsageTable } from './usageTable.ts'
 
 export const MONITOR_VIEW_TYPE = 'plugin-activity-monitor'
 export const MONITOR_ICON = 'activity'
 
-const MONITORING_OPTIONS = { updateInterval: 1000, samplingInterval: 5000 }
+const MONITORING_OPTIONS = { updateIntervalMillis: 1000, samplingIntervalMicros: 5000 }
 const MEMORY_OPTIONS = { updatesPerReading: 10, samplingBytes: 32_768 }
 
-/** Microseconds. The last reading ends when the user presses Stop, and can be too short to show the current usage. */
-const MIN_READING_TIME = 500_000
+/** The last reading ends when the user presses Stop, and can be too short to show the current usage. */
+const MIN_READING_TIME_MICROS = 500_000
 
 /** The periods of % CPU, by the number of seconds. */
 const PERIODS = { 1: '1 s', 5: '5 s' }
-const DEFAULT_PERIOD = 5
+const DEFAULT_PERIOD_SECONDS = 5
 
 const OWNER_NAMES: Record<Exclude<CpuOwner['type'], 'plugin'>, string> = {
   obsidian: 'Obsidian',
@@ -43,10 +50,9 @@ interface RecordingData {
   /** Null until the first reading. */
   memoryUsage: MemoryUsage | null
   sampleCount: number
-  /** Milliseconds. */
-  startPause: number
-  stopPause: number
-  memoryPause: number
+  startPauseMillis: number
+  stopPauseMillis: number
+  memoryPauseMillis: number
 }
 
 const EMPTY_DATA: RecordingData = {
@@ -55,9 +61,9 @@ const EMPTY_DATA: RecordingData = {
   hasMemory: false,
   memoryUsage: null,
   sampleCount: 0,
-  startPause: 0,
-  stopPause: 0,
-  memoryPause: 0,
+  startPauseMillis: 0,
+  stopPauseMillis: 0,
+  memoryPauseMillis: 0,
 }
 
 /** Isn't a part of the public API. */
@@ -72,8 +78,7 @@ interface AppWithPlugins extends App {
 export class MonitorView extends ItemView {
   private state: 'stopped' | 'recording' | 'stopping' = 'stopped'
   private data = EMPTY_DATA
-  /** Seconds. */
-  private period = DEFAULT_PERIOD
+  private periodSeconds = DEFAULT_PERIOD_SECONDS
   private isMemoryOn = false
   private sort = DEFAULT_SORT
   private error: string | null = null
@@ -114,7 +119,7 @@ export class MonitorView extends ItemView {
     this.memoryCheckbox = this.createMemoryCheckbox(toolbarEl)
     new DropdownComponent(toolbarEl.createEl('label', { text: '% CPU over' }))
       .addOptions(PERIODS)
-      .setValue(String(this.period))
+      .setValue(String(this.periodSeconds))
       .onChange(this.handlePeriodChange)
     this.messageEl = this.contentEl.createDiv({ cls: 'plugin-activity-monitor-message' })
     this.resultsEl = this.contentEl.createDiv({ cls: 'plugin-activity-monitor-results' })
@@ -146,7 +151,7 @@ export class MonitorView extends ItemView {
   }
 
   private readonly handlePeriodChange = (period: string): void => {
-    this.period = Number(period)
+    this.periodSeconds = Number(period)
     this.render()
   }
 
@@ -194,18 +199,19 @@ export class MonitorView extends ItemView {
   }
 
   private readonly handleUpdate = ({ profile, start, stop, memory }: UsageRecording): void => {
-    const { history, totalUsages, memoryUsage, sampleCount, startPause, stopPause, memoryPause } = this.data
+    const { history, totalUsages, memoryUsage, sampleCount, startPauseMillis, stopPauseMillis, memoryPauseMillis } =
+      this.data
     const usages = getCpuUsage(profile)
-    const isLongEnough = history.length === 0 || getTotalTime(usages) >= MIN_READING_TIME
+    const isLongEnough = history.length === 0 || getTotalTimeMicros(usages) >= MIN_READING_TIME_MICROS
     this.data = {
       ...this.data,
       history: isLongEnough ? addToHistory(history, usages) : history,
       totalUsages: mergeCpuUsage([...totalUsages, ...usages]),
       memoryUsage: memory ? getMemoryUsage(memory.profile) : memoryUsage,
       sampleCount: sampleCount + profile.samples.length,
-      startPause: Math.max(startPause, start.longestPause),
-      stopPause: Math.max(stopPause, stop.longestPause),
-      memoryPause: Math.max(memoryPause, memory?.reading.longestPause ?? 0),
+      startPauseMillis: Math.max(startPauseMillis, start.longestPauseMillis),
+      stopPauseMillis: Math.max(stopPauseMillis, stop.longestPauseMillis),
+      memoryPauseMillis: Math.max(memoryPauseMillis, memory?.reading.longestPauseMillis ?? 0),
     }
     this.render()
   }
@@ -248,22 +254,31 @@ export class MonitorView extends ItemView {
       detailsEl: resultsEl.createDiv({ cls: 'plugin-activity-monitor-details' }),
     }
     const { table, detailsEl } = this.results
-    const { history, totalUsages, hasMemory, memoryUsage, sampleCount, startPause, stopPause, memoryPause } = data
+    const {
+      history,
+      totalUsages,
+      hasMemory,
+      memoryUsage,
+      sampleCount,
+      startPauseMillis,
+      stopPauseMillis,
+      memoryPauseMillis,
+    } = data
 
     const pluginIds = Object.keys((this.app as AppWithPlugins).plugins?.plugins ?? {})
     table.update({
-      usages: getUsageRows(history, getCurrentReadings(history, this.period), totalUsages, pluginIds),
-      ages: getAges(history),
+      usages: getUsageRows(history, getCurrentReadings(history, this.periodSeconds), totalUsages, pluginIds),
+      agesMicros: getAgesMicros(history),
       memoryUsage,
       sort: this.sort,
     })
 
     const details = [
-      ['Recorded', formatSeconds(getTotalTime(totalUsages))],
+      ['Recorded', formatSeconds(getTotalTimeMicros(totalUsages))],
       ['Samples', String(sampleCount)],
-      ['Start pause', formatPause(startPause)],
-      ['Stop pause', formatPause(stopPause)],
-      ...(hasMemory ? [['Memory pause', formatPause(memoryPause)]] : []),
+      ['Start pause', formatPause(startPauseMillis)],
+      ['Stop pause', formatPause(stopPauseMillis)],
+      ...(hasMemory ? [['Memory pause', formatPause(memoryPauseMillis)]] : []),
     ]
     detailsEl.empty()
     const listEl = detailsEl.createEl('dl')
@@ -282,7 +297,6 @@ export class MonitorView extends ItemView {
       : OWNER_NAMES[owner.type]
 }
 
-/** Takes milliseconds. */
-function formatPause(duration: number): string {
-  return `${Math.round(duration)} ms`
+function formatPause(durationMillis: number): string {
+  return `${Math.round(durationMillis)} ms`
 }
