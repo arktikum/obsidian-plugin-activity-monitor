@@ -19,7 +19,7 @@ Plugin Activity Monitor shows how much CPU and memory each of your plugins uses,
 
 ## How to use
 
-1. Open the **Plugin Activity Monitor** tab in the right sidebar, or run the command **Show CPU and memory usage**.
+1. Open the **Activity Monitor** tab in the right sidebar, or run the command **Show CPU and memory usage**.
 2. Check **Memory** if you need it, and press **Start**.
 3. Use Obsidian as usual. The busiest plugins are at the top.
 

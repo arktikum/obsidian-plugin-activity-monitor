@@ -96,7 +96,7 @@ export class MonitorView extends ItemView {
   }
 
   getDisplayText(): string {
-    return 'Plugin activity monitor'
+    return 'Activity monitor'
   }
 
   getIcon(): string {
