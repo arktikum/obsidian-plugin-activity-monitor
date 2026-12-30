@@ -1,0 +1,230 @@
+.plugin-monitor-toolbar {
+  --input-height: 24px;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+
+.plugin-monitor-toolbar :is(button, select) {
+  font-size: var(--font-ui-smaller);
+}
+
+.plugin-monitor-toolbar label {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: var(--font-ui-smaller);
+  gap: var(--size-4-2);
+}
+
+/* Pushes the dropdown to the right, but not when it wraps to its own line. */
+.plugin-monitor-toolbar label:not(:last-child) {
+  margin-inline-end: auto;
+}
+
+.plugin-monitor-toolbar input {
+  margin: 0;
+}
+
+.plugin-monitor-toolbar label:has(:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.plugin-monitor-toolbar :disabled {
+  cursor: not-allowed;
+}
+
+.plugin-monitor-results {
+  container-type: inline-size;
+}
+
+.plugin-monitor-table {
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+  margin-top: var(--size-4-4);
+  width: 100%;
+}
+
+.plugin-monitor-table th,
+.plugin-monitor-table td {
+  padding: var(--size-4-1);
+  text-align: start;
+}
+
+.plugin-monitor-table :is(th, td):not(:first-child) {
+  text-align: end;
+  width: clamp(64px, 23cqi, 80px);
+}
+
+.plugin-monitor-table :is(th, td).plugin-monitor-chart-cell {
+  width: clamp(48px, 23cqi - 16px, 64px);
+}
+
+.plugin-monitor-table td {
+  white-space: nowrap;
+}
+
+/* The name takes the width that the other columns leave. */
+.plugin-monitor-table td:first-child {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plugin-monitor-table .plugin-monitor-sort {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  height: auto;
+  justify-content: flex-end;
+  padding: 0;
+  width: 100%;
+}
+
+.plugin-monitor-table :first-child > .plugin-monitor-sort {
+  justify-content: flex-start;
+}
+
+.plugin-monitor-sort-title {
+  line-height: var(--line-height-tight);
+  min-height: 1lh;
+  position: relative;
+  white-space: nowrap;
+}
+
+/* Takes no width, so the titles stay in line with the numbers. */
+.plugin-monitor-sort-icon {
+  --icon-size: 12px;
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  height: 100%;
+  inset-inline-end: 100%;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+}
+
+:first-child > .plugin-monitor-sort .plugin-monitor-sort-icon {
+  inset-inline: 100% auto;
+}
+
+.plugin-monitor-sort:is(:hover, :focus-visible) .plugin-monitor-sort-icon,
+th:not([aria-sort='none']) .plugin-monitor-sort-icon {
+  opacity: 1;
+}
+
+.plugin-monitor-other {
+  color: var(--text-muted);
+}
+
+.plugin-monitor-details {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-top: var(--size-4-4);
+}
+
+.plugin-monitor-details dl {
+  column-gap: var(--size-4-3);
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: max-content 1fr;
+  margin: 0 0 var(--size-4-2);
+}
+
+.plugin-monitor-details dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.plugin-monitor-message {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-top: var(--size-4-4);
+}
+
+.plugin-monitor-message.mod-error {
+  color: var(--text-error);
+}
+
+.plugin-monitor-table caption {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  padding: 0 var(--size-4-1) var(--size-4-1);
+  text-align: start;
+}
+
+.plugin-monitor-table tr {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+@container (max-width: 400px) {
+  .plugin-monitor-table.mod-memory .plugin-monitor-time-cell {
+    display: none;
+  }
+}
+
+@container (max-width: 230px) {
+  .plugin-monitor-table .plugin-monitor-time-cell,
+  .plugin-monitor-table.mod-memory .plugin-monitor-chart-cell {
+    display: none;
+  }
+}
+
+.plugin-monitor-chart {
+  border-bottom: 1px solid var(--background-modifier-border);
+  height: 20px;
+  position: relative;
+}
+
+.plugin-monitor-chart svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.plugin-monitor-chart-area {
+  fill: var(--interactive-accent);
+  opacity: 0.15;
+}
+
+.plugin-monitor-chart-line {
+  fill: none;
+  stroke: var(--interactive-accent);
+  stroke-linejoin: round;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.plugin-monitor-chart-crosshair {
+  background: var(--text-faint);
+  height: 100%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+.plugin-monitor-chart-readout {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  bottom: calc(100% + 2px);
+  padding: 0 var(--size-4-1);
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.plugin-monitor-chart-readout strong {
+  color: var(--text-normal);
+}

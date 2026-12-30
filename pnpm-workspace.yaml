@@ -1,0 +1,8 @@
+# Keeps pnpm from using a workspace of a parent folder.
+packages:
+  - .
+
+onlyBuiltDependencies:
+  - esbuild
+allowBuilds:
+  esbuild: true
